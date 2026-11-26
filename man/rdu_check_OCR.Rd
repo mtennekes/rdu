@@ -2,7 +2,7 @@
 % Please edit documentation in R/rdu_funs_init_check.R
 \name{rdu_check_OCR}
 \alias{rdu_check_OCR}
-\title{Check the OCR file}
+\title{Read and check the OCR file}
 \usage{
 rdu_check_OCR(r)
 }
@@ -13,5 +13,11 @@ rdu_check_OCR(r)
 an rdu object. In case of an error, the attribute \code{"abort"} is added, which contains the error message
 }
 \description{
-Check the OCR file. Currently checks if the variables text, left, top, width, block_num, par_num and line_num are present. The latter three are probably typical for Tesseract. This function needs to be updated to support Paddle output.
+Read and check the OCR file. Two formats are supported:
+}
+\details{
+\itemize{
+\item a TSV file in the Tesseract format (columns \code{text}, \code{left}, \code{top}, \code{width} and \code{line_num} are required; \code{block_num} and \code{par_num} are used if present)
+\item a json file with the native output of PaddleOCR, which is converted to the Tesseract format with \code{\link[=rdu_paddle_to_ocr]{rdu_paddle_to_ocr()}}
+}
 }

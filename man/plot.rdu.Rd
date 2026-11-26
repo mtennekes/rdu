@@ -11,6 +11,10 @@
   image = FALSE,
   ocr_alpha = 1,
   width_ext = 1.5,
+  templates = NULL,
+  removed = TRUE,
+  annotate = TRUE,
+  low_conf = 60,
   ...
 )
 }
@@ -27,8 +31,33 @@
 
 \item{width_ext}{extention of the width}
 
+\item{templates}{the shop templates (see \code{\link[=rdu_read_templates]{rdu_read_templates()}}). If specified, the columns of the detected shop template (products, prices and discount) are shown as dashed borders (stages 4 and 5)}
+
+\item{removed}{for stage 1, after \code{\link[=rdu_filter_cpl]{rdu_filter_cpl()}} has been run: should the OCR words that were removed (because the font size is too small or too large) be shown, in red? If \code{FALSE}, only the remaining words are shown.}
+
+\item{annotate}{stage 5: should the sum check and the discount links be shown?}
+
+\item{low_conf}{stage 5: words with an OCR confidence below this value are underlined}
+
 \item{...}{not used}
 }
 \description{
 Plot an rdu object
+}
+\details{
+From stage 4 on, the product block is shown with a border, and the subtotal and total with a
+green border. In stage 5 (after \code{\link[=rdu_extract_table]{rdu_extract_table()}}) the result is annotated:
+\itemize{
+\item text colors: product (with its price), discount, subtotal / total, problem (a price without a
+product, a product without a price, or a misread price) and other text;
+\item at the right, the sum check: a bracket with a symbol for every amount that is summed in the
+subtotal (dot: price, square: deposit etc., triangle: inline discount), and boxes with the
+computed sums next to the subtotal and the total on the receipt, with the difference (or a
+check mark);
+\item connectors from each discount line to the product(s) it is assigned to: inline discounts
+just left of the amounts, discounts of the discount block left of the product block (dashed: spread over the products marked as discounted; a red cross: not
+assigned);
+\item words with a low OCR confidence are underlined, and amounts that were moved to another row
+(folded receipt, see \code{\link[=rdu_extract_table]{rdu_extract_table()}}) get a small arrow.
+}
 }

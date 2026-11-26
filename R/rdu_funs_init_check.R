@@ -5,17 +5,32 @@
 #' @param file_image path the the image file (required)
 #' @param file_OCR path the the OCR file (required)
 #' @param meta meta information, not used yet
-#' @param shop Set the shop template (use `NA` to determine automatically later on)
+#' @param shop Set the shop template (use `NA` to determine automatically later on with [rdu_detect_shop()])
+#' @param templates the shop templates (a named list, see [rdu_read_templates()]). Only required when `shop` is specified, to check whether `shop` is a known template
 #' @param total_discount Total price paid, so with discounts already applied. If not specified it is read from the receipt.
 #' @return an rdu object
-#' @import optparse readr jpeg grid png dplyr tidyr yaml jsonlite
+#' @import readr jpeg grid png dplyr tidyr yaml jsonlite
+#' @importFrom grDevices png dev.off dev.size
+#' @importFrom stats density na.omit median quantile
+#' @importFrom utils head
 #' @importFrom lobstr tree
 #' @importFrom cli cli_warn cli_abort cli_inform
 #' @importFrom stringdist stringdist
+#' @examples
+#' file_image = system.file("examples/inputs/receipt_plus.png", package = "rdu")
+#' file_OCR = system.file("examples/inputs/receipt_plus.tsv", package = "rdu")
+#' templates = rdu_read_templates(system.file("examples/config/templates", package = "rdu"))
+#'
+#' # shop detected later on with rdu_detect_shop()
+#' r = rdu_init(file_image = file_image, file_OCR = file_OCR)
+#'
+#' # shop specified: templates required to check the shop name
+#' r = rdu_init(file_image = file_image, file_OCR = file_OCR, shop = "Plus", templates = templates)
 #' @export
-rdu_init = function(file_image, file_OCR, meta = list(), shop = NA, total_discount = NA) {
-  if (!is.na(shop)) { #cli_abort("Automatic shop detection not yet implemented")
-    if (!(shop %in% names(templates))) cli_abort("shop {.str {shop}} unknown")
+rdu_init = function(file_image, file_OCR, meta = list(), shop = NA, templates = NULL, total_discount = NA) {
+  if (!is.na(shop)) {
+    if (is.null(templates)) cli_abort("{.arg templates} is required when {.arg shop} is specified")
+    if (!(shop %in% names(templates))) cli_abort("shop {.str {shop}} unknown. Options: {.str {names(templates)}}")
   }
 
   if (missing(file_image)) cli_abort("file_image missing ")
@@ -72,9 +87,12 @@ rdu_check_image = function(r, include_image = FALSE) {
 
 }
 
-#' Check the OCR file
+#' Read and check the OCR file
 #'
-#' Check the OCR file. Currently checks if the variables text, left, top, width, block_num, par_num and line_num are present. The latter three are probably typical for Tesseract. This function needs to be updated to support Paddle output.
+#' Read and check the OCR file. Two formats are supported:
+#'
+#' * a TSV file in the Tesseract format (columns `text`, `left`, `top`, `width` and `line_num` are required; `block_num` and `par_num` are used if present)
+#' * a json file with the native output of PaddleOCR, which is converted to the Tesseract format with [rdu_paddle_to_ocr()]
 #'
 #' @param r `rdu` object
 #' @return an rdu object. In case of an error, the attribute `"abort"` is added, which contains the error message
@@ -83,18 +101,35 @@ rdu_check_OCR = function(r) {
   if ("abort" %in% names(r)) return(r)
 
   is_tsv = grepl("\\.tsv$", r$files$OCR, ignore.case = TRUE)
+  is_json = grepl("\\.json$", r$files$OCR, ignore.case = TRUE)
 
-  if (!is_tsv) cli_abort("file_OCR should be a tsv file. Other formats not (yet) supported")
-
-  # read ocr data
-  df = read_tsv(r$files$OCR)
+  if (is_json) {
+    # PaddleOCR output
+    df = tryCatch(rdu_paddle_to_ocr(r$files$OCR), error = function(e) conditionMessage(e))
+    if (is.character(df)) {
+      r$abort = paste0("check_OCR: json file could not be read as PaddleOCR output: ", df)
+      return(r)
+    }
+    r$meta$ocr_engine = "paddle"
+  } else if (is_tsv) {
+    # read ocr data
+    # quote = "": OCR text can contain a single " which would otherwise start a
+    # quoted field and swallow all following lines up to the next "
+    # na = character(): keep text such as "NA" as is; empty texts are removed below
+    df = read_tsv(r$files$OCR, quote = "", na = character(),
+                  col_types = cols(text = col_character(), .default = col_guess()),
+                  show_col_types = FALSE)
+  } else {
+    r$abort = "check_OCR: file_OCR should be a tsv file (Tesseract format) or a json file (PaddleOCR output)"
+    return(r)
+  }
 
   missings = setdiff(c("text", "left", "top", "width", "line_num"), names(df))
   if (length(missings)) {
-    r$abort("check_OCR: the following columns are missing: {.str {missings}}")
+    r$abort = paste0("check_OCR: the following columns are missing: ", paste0("\"", missings, "\"", collapse = ", "))
     return(r)
   } else {
-    r$ocr = df %>% filter(!is.na(text))
+    r$ocr = df %>% filter(!is.na(text), text != "")
   }
   r
 }

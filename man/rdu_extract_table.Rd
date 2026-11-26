@@ -17,5 +17,56 @@ rdu_extract_table(r, templates, params)
 an rdu object. In case of an error, the attribute \code{"abort"} is added, which contains the error message
 }
 \description{
-Extract table
+Extract the product lines (product and price), the discounts and the totals.
+}
+\details{
+Folded or bent receipts: the amounts can be shifted vertically with respect to the product
+names, so that an OCR line combines a product with the amount of another one. The amounts are
+then linked to the product rows by their vertical position (the shift is estimated per receipt
+and may vary along it); see \code{r$throughput$row_alignment}. This can be switched off with
+\code{params$realign_rows: false}.
+
+Template fields for discounts:
+\itemize{
+\item \code{discount}: inline discounts in the product block. \code{text}: one or more keywords; \code{method}:
+\code{"subtract"} (discount line below the product; lines with a negative amount are discount
+lines as well), \code{"nextline"} (the price is on the next line), \code{"link"} (a marker such as
+the AH "B" for products with a discount in the discount block) or \code{"none"}.
+\item \code{discount_block} (optional): the discount lines between the subtotal and the total, e.g.
+Plus "1X ACTIE AVOCADO -0,48" or AH "BONUS AHNECTARINE -1,10". \code{discount}: keywords of
+discount lines (lines with a negative amount are discount lines as well); \code{ignore}: keywords
+of lines to ignore (e.g. "JOUW VOORDEEL"); \code{end}: keywords of the line where the block ends
+(by default the total); lines with an amount between that line and the total (e.g. AH
+"KOOPZEGELS") are included in the total check. Other lines with an amount (e.g. Plus
+"PLUSPunten") are not discounts, but are included in the total check.
+\item \code{skip}: lines that are not products. With \code{in_total: true} (e.g. STATIEGELD), the amount is
+included in the total check (negative for returns). With \code{ignore_case: true}, the text is
+matched case insensitive.
+}
+
+Other template fields:
+\itemize{
+\item \code{layout} (optional): typical positions of the price column (\code{price_right}, right edge), the
+product names (\code{product_left}) and the product anchors (\code{anchors}, left edges), see
+\code{\link[=rdu_calibrate_layout]{rdu_calibrate_layout()}}. With these, the columns are aligned per receipt: shift, scale and
+rotation of the photo are estimated from the price column, the product names and the column
+headers and footer. The estimate is stored in \code{r$meta$layout}.
+\item \code{total_discount$alternatives} (optional): other readings of the total paid, used when the
+total cannot be read, or when at least two of them agree on another amount. Each has a
+\code{text}, and optionally \code{unit} (e.g. \code{"EUR"}: the amount is followed by it), \code{sum} (the sum of
+the last two amounts, e.g. the VAT summary "TOTAAL 16,28 1,46") and \code{after} (only lines
+after this text). \code{total_discount$discount_total} (optional): the keyword of the total
+discount (e.g. AH "VOORDEEL"): the subtotal minus this amount is another reading. The
+readings are stored in \code{r$throughput$total_alternatives}.
+}
+
+Quantity lines ("0,612 kg X 2,25€/kg", "2 X 1,99") are merged with the product line above them;
+lines without a readable price and without a word of 4 or more letters (OCR noise) are
+removed. A line with a readable price and a word of 4 or more letters in the product column is
+a product, also if its name does not start at the product column (start not read). Notes such
+as "INCL.HEF.SUP 0,01" (sugar tax, included in the price above) are skipped. A skip keyword
+only skips a line with a readable price if it matches well (at most 1 character off), so that
+e.g. "WENSKAART" is not taken for "BONUSKAART".
+
+The discounts are linked to the products in \code{\link[=rdu_process_table]{rdu_process_table()}}.
 }

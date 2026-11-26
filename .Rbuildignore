@@ -1,2 +1,8 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
+^dev$
+^local$
+^output\.json$
+^untitled folder$
+\.DS_Store$
+^LICENSE$

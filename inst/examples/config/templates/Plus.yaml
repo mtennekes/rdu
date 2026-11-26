@@ -1,0 +1,98 @@
+detect_shop_required:
+  - "Omschrijving"
+  - "Bedrag"
+  - "Totaal"
+detect_shop_unique:
+  - "Goed eten"
+  - "Daar houden"
+  - "plus.nl"
+  # (not "P.st/kg": Spar receipts have the same column headers)
+# brand name at the start of at least 3 lines (e.g. product names "PLUS ..."), exact match
+detect_shop_brand:
+  - "PLUS"
+chars_per_line:
+  std: 50
+  min: 60
+  max: 20
+product_anchors:
+  - text: "Omschrijving"
+    items_start: 1
+  - text: "Bedrag"
+    items_start: 1
+  - text: "Subtotaal"
+    items_end: -1
+  - text: "Totaal"
+    items_end: -1
+products:
+  from: 0.125
+  to: 0.5
+prices:
+  from: 0.65
+  to: 0.8
+discount:
+  text: "Korting"
+  from: 0.175
+  to: 0.5
+  method: "subtract"
+total_no_discount:
+  text: "Subtotaal"
+  chars_per_line: 28
+  from: 0.10
+  to: 0.5
+price_no_discount:
+  from: 0.5
+  to: 0.8
+total_discount:
+  text: "Totaal"
+  chars_per_line: 28
+  from: 0.10
+  to: 0.5
+  # other readings of the total paid: payment section, subtotal - discount
+  alternatives:
+    - text: "Totaal"
+      unit: "EUR"
+    - text: "PIN"
+  discount_total: "TOTALE KORTING"
+price_discount:
+  from: 0.5
+  to: 0.8
+skip:
+  - text: "STATIEGELD"
+    in_total: true
+    ignore_case: true
+  - text: "EMBALLAGE"
+    in_total: true
+    ignore_case: true
+  - text: "PLUSPunten"
+    in_total: true
+  - text: "SPAARKAART"
+  - text: "Prijswijziging"
+    from: 0.175
+    to: 0.5
+  - text: "Inclusief korting"
+    from: 0.175
+    to: 0.5
+  - text: "Klant"
+    from: 0.01
+    to: 0.7
+  - text: "Digatale spaarkaart geregistreerd"
+    from: 0.01
+    to: 0.7
+discount_block:
+  discount:
+    - "ACTIE"
+    - "ZEGEL"
+    - "KORTING"
+  ignore:
+    - "TOTALE KORTING"
+
+# column alignment per receipt (rdu_calibrate_layout): typical positions of the price column (right edge),
+# the product names (left edge) and the product anchors (left edge)
+layout:
+  price_right: 0.8
+  product_left: 0.139
+  anchors:
+    Omschrijving: 0.12
+    Totaal: 0.105
+    Bedrag: 0.709
+    Subtotaal: 0.107

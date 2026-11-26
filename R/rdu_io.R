@@ -38,7 +38,8 @@ rdu_read = function(file) {
   j = jsonlite::read_json(file)
 
   # data frames
-  nms = c("ocr", "total_discount", "total_no_discount", "table_raw", "table_processed", "throughput$ocr_filter")
+  nms = c("ocr", "total_discount", "total_no_discount", "table_raw", "table_processed", "throughput$ocr_filter",
+          "quality$reasons", "quality$rows")
   for (nm in nms) {
     ml = strsplit(nm, "$", fixed = TRUE)[[1]]
     if (path_exists(j, ml)) {

@@ -4,12 +4,14 @@
 \alias{fuzzy_substring_distance}
 \title{Fuzzy substring distance}
 \usage{
-fuzzy_substring_distance(texts, pattern, ...)
+fuzzy_substring_distance(texts, pattern, ignore_case = FALSE, ...)
 }
 \arguments{
 \item{texts}{vector of texts}
 
 \item{pattern}{pattern to look for}
+
+\item{ignore_case}{should the matching be case insensitive?}
 
 \item{...}{arguments passed on to \code{stringdist::stringdist()}}
 }

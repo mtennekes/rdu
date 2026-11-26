@@ -18,3 +18,15 @@ total_tolerance:
   cpl: 15
   dist: 3
   pos: 0.1
+# optional (defaults shown):
+# unique shop keyword: a distance of at most this fraction of its length counts as a match
+match_tolerance_unique_rel: 0.1
+# detect_shop_brand: minimum number of lines that start with the brand word
+brand_min_lines: 3
+# shop detection fallback (see rdu_run)
+shop_fallback: true
+# folded or bent receipts: link the amounts to the product rows by position (see rdu_extract_table)
+realign_rows: true
+# quality indicators (rdu_quality): OCR confidence below which a word is low confidence
+quality:
+  low_conf: 60

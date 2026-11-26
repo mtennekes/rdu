@@ -2,7 +2,7 @@
 % Please edit documentation in R/rdu_funs_process.R
 \name{rdu_filter_cpl}
 \alias{rdu_filter_cpl}
-\title{Check the OCR file}
+\title{Filter on characters per line}
 \usage{
 rdu_filter_cpl(r, params)
 }
@@ -15,5 +15,5 @@ rdu_filter_cpl(r, params)
 an rdu object. In case of an error, the attribute \code{"abort"} is added, which contains the error message
 }
 \description{
-Check the OCR file. Currently checks if the variables text, left, top, width, block_num, par_num and line_num are present. The latter three are probably typical for Tesseract. This function needs to be updated to support Paddle output.
+Remove the OCR words of which the text size, expressed as the number of characters that would fit on one line (cpl: the image width divided by the width per character), is outside the range \code{params$chars_per_line$max} - \code{params$chars_per_line$min}.
 }

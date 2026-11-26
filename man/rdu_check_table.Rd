@@ -4,14 +4,19 @@
 \alias{rdu_check_table}
 \title{Check table}
 \usage{
-rdu_check_table(r)
+rdu_check_table(r, params = NULL)
 }
 \arguments{
 \item{r}{\code{rdu} object}
+
+\item{params}{the parameters object (optional, for \code{\link[=rdu_quality]{rdu_quality()}})}
 }
 \value{
-an rdu object. In case of an error, the attribute \code{"abort"} is added, which contains the error message
+an rdu object, with the scores and the quality (\code{r$quality}, see \code{\link[=rdu_quality]{rdu_quality()}}). In case of an error, the attribute \code{"abort"} is added, which contains the error message
 }
 \description{
-Check table
+Check table: do the prices add up to the totals on the receipt? The subtotal is compared with
+the sum of everything in the product block: the prices minus the inline discounts plus the
+deposits etc. (or, if that one matches, the sum without the inline discounts). The total paid
+is compared with the sum of the net prices plus deposits and other amounts in the discount block.
 }

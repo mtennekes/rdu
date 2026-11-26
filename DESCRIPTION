@@ -1,24 +1,39 @@
 Package: rdu
 Title: Receipt Document Understanding
 Version: 0.0.0.9000
-Authors@R: 
+Authors@R:
     person("Martijn", "Tennekes", , "m.tennekes@cbs.nl", role = c("aut", "cre"))
-Description: Understands the OCR output of photographed images of receipts.
-License: CBS
+Description: Extracts the purchased products, their prices and discounts from
+    the OCR output (Tesseract or PaddleOCR) of photographed shop receipts. The
+    processing is rule based: the shop is detected, the product block is
+    located and the products, prices and discounts are extracted, guided by a
+    template per shop (a YAML file) that describes the layout of its receipts.
+    Each receipt is checked by comparing the sum of the extracted prices with
+    the subtotal and total printed on the receipt, so that the result can be
+    accepted, spot checked or checked manually. A Shiny dashboard shows every
+    processing step on the receipt and helps to fine-tune the templates.
+License: GPL-3
 Encoding: UTF-8
-Imports: 
-    optparse, 
-    readr, 
-    jpeg, 
-    grid, 
-    png, 
-    dplyr, 
-    tidyr, 
+Imports:
+    readr,
+    jpeg,
+    grid,
+    grDevices,
+    png,
+    dplyr,
+    tidyr,
     purrr,
-    yaml, 
-    cli, 
-    stringdist, 
-    jsonlite, 
-    lobstr
+    tibble,
+    yaml,
+    cli,
+    stringdist,
+    jsonlite,
+    lobstr,
+    stats,
+    utils
+Suggests:
+    shiny,
+    bslib,
+    DT
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.3
+Config/roxygen2/version: 8.1.1

@@ -13,5 +13,16 @@ rdu_process_table(r)
 an rdu object. In case of an error, the attribute \code{"abort"} is added, which contains the error message
 }
 \description{
-Process table
+Convert the prices and apply the discounts, so that \code{price_net} is the amount paid per product.
+}
+\details{
+Discounts are linked to products by matching their description to the product names
+(e.g. "BONUS AHNECTARINE" to "NECTARINES"). Inline discounts that cannot be linked belong to
+the preceding product. Discounts in the discount block that cannot be linked are distributed
+over the products with a discount marker (AH "B"), proportionally to the price. If both totals
+are known, the part of the total discount that could not be read is distributed in the same
+way. A product never gets more discount than its price, and deposit lines (statiegeld) never
+get a discount. The discount that cannot be assigned to products is put in a separate row with
+product \code{"(korting niet toegewezen)"} (\code{ln} \code{NA}, \code{price} 0), so that the net prices add up
+to the total paid. How each discount was assigned is stored in \code{r$throughput$discounts}.
 }

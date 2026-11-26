@@ -4,7 +4,14 @@
 \alias{rdu_init}
 \title{Initiate a rdu object}
 \usage{
-rdu_init(file_image, file_OCR, meta = list(), shop = NA, total_discount = NA)
+rdu_init(
+  file_image,
+  file_OCR,
+  meta = list(),
+  shop = NA,
+  templates = NULL,
+  total_discount = NA
+)
 }
 \arguments{
 \item{file_image}{path the the image file (required)}
@@ -13,7 +20,9 @@ rdu_init(file_image, file_OCR, meta = list(), shop = NA, total_discount = NA)
 
 \item{meta}{meta information, not used yet}
 
-\item{shop}{Set the shop template (use \code{NA} to determine automatically later on)}
+\item{shop}{Set the shop template (use \code{NA} to determine automatically later on with \code{\link[=rdu_detect_shop]{rdu_detect_shop()}})}
+
+\item{templates}{the shop templates (a named list, see \code{\link[=rdu_read_templates]{rdu_read_templates()}}). Only required when \code{shop} is specified, to check whether \code{shop} is a known template}
 
 \item{total_discount}{Total price paid, so with discounts already applied. If not specified it is read from the receipt.}
 }
@@ -22,4 +31,15 @@ an rdu object
 }
 \description{
 Initiate a rdu object
+}
+\examples{
+file_image = system.file("examples/inputs/receipt_plus.png", package = "rdu")
+file_OCR = system.file("examples/inputs/receipt_plus.tsv", package = "rdu")
+templates = rdu_read_templates(system.file("examples/config/templates", package = "rdu"))
+
+# shop detected later on with rdu_detect_shop()
+r = rdu_init(file_image = file_image, file_OCR = file_OCR)
+
+# shop specified: templates required to check the shop name
+r = rdu_init(file_image = file_image, file_OCR = file_OCR, shop = "Plus", templates = templates)
 }
